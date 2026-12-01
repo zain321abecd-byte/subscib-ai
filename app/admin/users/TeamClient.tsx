@@ -526,6 +526,7 @@ function SuperadminCard({
               <div style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>{u.email}</div>
             </div>
             {u.status === "invited" && <span style={pillStyle("warn")}>INVITE NOT ACCEPTED</span>}
+            {u.status === "disabled" && <span style={pillStyle("neutral")}>DISABLED</span>}
           </div>
         ))}
       </div>
