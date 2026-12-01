@@ -27,7 +27,19 @@ export default function VerifyClient({
   const [status, setStatus] = useState<Status>("verifying");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [verifiedEmail, setVerifiedEmail] = useState<string>(email);
-  const panelLogin = panelSignInHref(next, verifiedEmail);
+  const [panelSignup, setPanelSignup] = useState(false);
+  const panelHref = panelSignInHref("/panel/dashboard", verifiedEmail);
+  const panelLogin = panelSignInHref(next, verifiedEmail) ?? (panelSignup ? panelHref : null);
+
+  useEffect(() => {
+    if (!verifiedEmail) return;
+    try {
+      const signupEmail = localStorage.getItem("subscribai-panel-signup-email");
+      setPanelSignup(signupEmail === verifiedEmail.trim().toLowerCase());
+    } catch {
+      // The panel sign-in link remains available without browser storage.
+    }
+  }, [verifiedEmail]);
 
   useEffect(() => {
     let cancelled = false;
@@ -185,6 +197,12 @@ export default function VerifyClient({
         >
           {panelLogin ? "Sign in to the SMM panel" : "Sign in to my account"} <i className="fa-solid fa-arrow-right"></i>
         </Link>
+
+        {!panelLogin && panelHref && (
+          <div style={{ marginTop: "var(--space-3)", textAlign: "center" }}>
+            <Link href={panelHref}>Sign in to the SMM panel</Link>
+          </div>
+        )}
 
         <div style={{ marginTop: "var(--space-3)", textAlign: "center" }}>
           <Link
