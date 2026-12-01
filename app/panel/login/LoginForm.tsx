@@ -33,11 +33,6 @@ export default function LoginForm({ next, initialEmail = "" }: { next: string; i
         setError(created.error);
         return;
       }
-      try {
-        localStorage.setItem("subscribai-panel-signup-email", email.trim().toLowerCase());
-      } catch {
-        // The confirmation page also offers a panel sign-in link.
-      }
       setInfo(created.message);
       setMode("signin");
       setPassword("");

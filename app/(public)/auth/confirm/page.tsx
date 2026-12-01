@@ -17,7 +17,7 @@ export default async function ConfirmPage({
   const [params, { whatsappUrl }] = await Promise.all([searchParams, getContactLinks()]);
   const token = (params.token || "").trim();
   const email = (params.email || "").trim();
-  const next = params.next || "/account";
+  const next = params.next || (params.source === "panel" ? "/panel/dashboard" : "/account");
   const error = params.error_description || params.error;
   const panelLogin = panelSignInHref(next, email);
 

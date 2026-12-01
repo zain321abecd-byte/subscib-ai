@@ -27,19 +27,8 @@ export default function VerifyClient({
   const [status, setStatus] = useState<Status>("verifying");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [verifiedEmail, setVerifiedEmail] = useState<string>(email);
-  const [panelSignup, setPanelSignup] = useState(false);
   const panelHref = panelSignInHref("/panel/dashboard", verifiedEmail);
-  const panelLogin = panelSignInHref(next, verifiedEmail) ?? (panelSignup ? panelHref : null);
-
-  useEffect(() => {
-    if (!verifiedEmail) return;
-    try {
-      const signupEmail = localStorage.getItem("subscribai-panel-signup-email");
-      setPanelSignup(signupEmail === verifiedEmail.trim().toLowerCase());
-    } catch {
-      // The panel sign-in link remains available without browser storage.
-    }
-  }, [verifiedEmail]);
+  const panelLogin = panelSignInHref(next, verifiedEmail);
 
   useEffect(() => {
     let cancelled = false;
