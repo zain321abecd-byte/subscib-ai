@@ -16,6 +16,13 @@ import type { AuthUser } from "./auth.types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 12;
+const CODE_VALIDITY_MS = 15 * 60_000;
+const CODE_ATTEMPT_LIMIT = 5;
+
+function verificationCode(token: string): string {
+  const digest = crypto.createHmac("sha256", token).update("signup-email-code").digest();
+  return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
+}
 
 export interface JwtPayload {
   sub: string;       // user id
@@ -95,7 +102,7 @@ export class AuthService {
 
     // Fire-and-forget the verification email so signup doesn't 500 if SMTP is
     // momentarily flaky. EmailService logs the failure if any.
-    this.email.sendVerificationEmail({ to: user.email, name: user.name, token: verificationToken, fromPanel: input.fromPanel })
+    this.email.sendVerificationEmail({ to: user.email, token: verificationToken, code: verificationCode(verificationToken), fromPanel: input.fromPanel })
       .catch((err) => this.logger.error(`verification email failed for ${user.email}: ${(err as Error).message}`));
 
     return {
@@ -115,10 +122,38 @@ export class AuthService {
       return { ok: true, alreadyVerified: true, email: user.email };
     }
 
-    const updated = await this.users.markVerified(user.id);
+    const updated = await this.users.markVerified(user.id, token);
     if (!updated) throw new BadRequestException("Could not verify email.");
 
     return { ok: true, alreadyVerified: false, email: updated.email };
+  }
+
+  async verifyCode(rawEmail: unknown, rawCode: unknown) {
+    const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+    const code = typeof rawCode === "string" ? rawCode.trim() : "";
+    const invalid = "Invalid or expired verification code. You can still use the link in your email.";
+    if (email.length > 254 || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
+      throw new BadRequestException(invalid);
+    }
+
+    const user = await this.users.findByEmail(email);
+    const token = user?.verification_token;
+    const attempts = user?.verification_code_attempts;
+    const sentAt = Date.parse(user?.verification_sent_at ?? "");
+    if (!user || user.email_verified_at || !token || attempts == null || attempts >= CODE_ATTEMPT_LIMIT ||
+        !Number.isFinite(sentAt) || Date.now() - sentAt >= CODE_VALIDITY_MS) {
+      throw new BadRequestException(invalid);
+    }
+
+    // Reserve an attempt before comparing, including when requests arrive concurrently.
+    if (!(await this.users.reserveVerificationAttempt(user.id, token, attempts)) ||
+        !crypto.timingSafeEqual(Buffer.from(code), Buffer.from(verificationCode(token)))) {
+      throw new BadRequestException(invalid);
+    }
+
+    const updated = await this.users.markVerified(user.id, token);
+    if (!updated) throw new BadRequestException(invalid);
+    return { ok: true, email: updated.email };
   }
 
   // ── Login ──────────────────────────────────────────────────────────────────

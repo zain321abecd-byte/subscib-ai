@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { panelSignInHref } from "@/lib/panel/sign-in-path";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiBaseUrl } from "@/lib/api-client";
 import { paymentFeatureDescriptionFor, paymentFeatureTitleFor } from "@/lib/payment-messaging";
 import { useFx } from "@/lib/fx";
 
-type Status = "verifying" | "success" | "already" | "error";
+type Status = "enter-code" | "verifying" | "success" | "already" | "error";
 
 export default function VerifyClient({
   token,
@@ -24,13 +24,16 @@ export default function VerifyClient({
   // Payment copy differs outside Pakistan: card-only, charged in USD.
   const { region } = useFx();
   const isPK = region === "PK";
-  const [status, setStatus] = useState<Status>("verifying");
+  const [status, setStatus] = useState<Status>(token ? "verifying" : "enter-code");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [verifiedEmail, setVerifiedEmail] = useState<string>(email);
+  const [code, setCode] = useState("");
+  const [submittingCode, setSubmittingCode] = useState(false);
   const panelHref = panelSignInHref("/panel/dashboard", verifiedEmail);
   const panelLogin = panelSignInHref(next, verifiedEmail);
 
   useEffect(() => {
+    if (!token) return;
     let cancelled = false;
 
     (async () => {
@@ -65,6 +68,58 @@ export default function VerifyClient({
       cancelled = true;
     };
   }, [token]);
+
+  async function submitCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submittingCode) return;
+    setSubmittingCode(true);
+    setErrorMessage("");
+    try {
+      const response = await fetch(`${apiBaseUrl()}/auth/verify-code`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: verifiedEmail, code }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) {
+        setErrorMessage(response.status === 400 && typeof result?.message === "string"
+          ? result.message
+          : "Couldn’t check your code. Try again or use the link in your email.");
+        return;
+      }
+      setVerifiedEmail(result.email);
+      setStatus("success");
+    } catch {
+      setErrorMessage("Couldn’t reach the verification service. Try again or use the link in your email.");
+    } finally {
+      setSubmittingCode(false);
+    }
+  }
+
+  if (status === "enter-code") {
+    return (
+      <section className="auth-section">
+        <div className="auth-card">
+          <h1>Enter your verification code</h1>
+          <p className="auth-tagline">Enter the six-digit code from your SubscribAI email.</p>
+          <form onSubmit={submitCode} style={{ display: "grid", gap: 12 }}>
+            <label htmlFor="verification-email">Email address</label>
+            <input id="verification-email" className="input" type="email" autoComplete="email"
+              value={verifiedEmail} onChange={(event) => setVerifiedEmail(event.target.value)} maxLength={254} required />
+            <label htmlFor="verification-code">Verification code</label>
+            <input id="verification-code" className="input" type="text" inputMode="numeric"
+              autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} required />
+            {errorMessage && <p role="alert" className="auth-alert auth-alert-error">{errorMessage}</p>}
+            <button type="submit" className="btn btn-primary btn-large auth-submit" disabled={submittingCode}>
+              {submittingCode ? "Verifying…" : "Verify email"}
+            </button>
+          </form>
+          <p className="auth-tagline" style={{ marginTop: 16 }}>You can also use the verification link in your email.</p>
+        </div>
+      </section>
+    );
+  }
 
   if (status === "verifying") {
     return (

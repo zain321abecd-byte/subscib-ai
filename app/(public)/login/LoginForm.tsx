@@ -100,7 +100,11 @@ export default function LoginForm() {
         </p>
 
         {error && <div className="auth-alert auth-alert-error">{error}</div>}
-        {info && <div className="auth-alert auth-alert-info">{info}</div>}
+        {info && (
+          <div className="auth-alert auth-alert-info">
+            {info} <Link href={`/auth/confirm?email=${encodeURIComponent(email.trim())}`}>Enter verification code</Link>
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={onSubmit}>
           {mode === "signup" && (

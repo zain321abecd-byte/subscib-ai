@@ -27,6 +27,11 @@ export class AuthController {
     return this.auth.verify(token);
   }
 
+  @Post("verify-code")
+  verifyCode(@Body() body: { email?: string; code?: string }) {
+    return this.auth.verifyCode(body?.email, body?.code);
+  }
+
   /** POST /auth/login — returns { accessToken, user } on success. */
   @Post("login")
   login(@Body() body: { email?: string; password?: string }) {

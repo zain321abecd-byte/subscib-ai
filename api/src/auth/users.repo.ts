@@ -13,6 +13,7 @@ export interface UserRow {
   email_verified_at: string | null;
   verification_token: string | null;
   verification_sent_at: string | null;
+  verification_code_attempts: number | null;
   password_reset_token: string | null;
   password_reset_expires: string | null;
   last_login_at: string | null;
@@ -81,6 +82,7 @@ export class UsersRepo {
         phone: input.phone ?? null,
         role: "customer",
         verification_token: input.verificationToken,
+        verification_code_attempts: 0,
         verification_sent_at: new Date().toISOString(),
       })
       .select("*")
@@ -92,16 +94,32 @@ export class UsersRepo {
     return data as UserRow;
   }
 
-  /** Mark email as verified, clear the verification token. */
-  async markVerified(userId: string): Promise<UserRow | null> {
+  async reserveVerificationAttempt(userId: string, token: string, attempts: number): Promise<boolean> {
     const { data, error } = await this.table()
+      .update({ verification_code_attempts: attempts + 1 })
+      .eq("id", userId)
+      .eq("verification_token", token)
+      .is("email_verified_at", null)
+      .eq("verification_code_attempts", attempts)
+      .select("id")
+      .maybeSingle();
+    if (error) this.logger.error(`reserveVerificationAttempt failed: ${error.message}`);
+    return !error && Boolean(data);
+  }
+
+  /** Consume the outstanding verification token and activate the account once. */
+  async markVerified(userId: string, token?: string): Promise<UserRow | null> {
+    let query = this.table()
       .update({
         email_verified_at: new Date().toISOString(),
         verification_token: null,
+        verification_code_attempts: null,
       })
-      .eq("id", userId)
-      .select("*")
-      .single();
+      .eq("id", userId);
+    if (token !== undefined) {
+      query = query.eq("verification_token", token).is("email_verified_at", null);
+    }
+    const { data, error } = await query.select("*").maybeSingle();
     if (error) {
       this.logger.error(`markVerified(${userId}) failed: ${error.message}`);
       return null;

@@ -1,6 +1,4 @@
-Subject: Verify your SubscribAI email
-
-Enter this code on the verification page:
+Enter this code at {{code_entry_url}}. It expires in 15 minutes.
 
 {{verification_code}}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { panelLogin, panelSignup } from "./actions";
 
@@ -111,7 +112,12 @@ export default function LoginForm({ next, initialEmail = "" }: { next: string; i
       )}
 
       {info && (
-        <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">{info}</p>
+        <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+          {info}{" "}
+          <Link className="underline" href={`/auth/confirm?source=panel&email=${encodeURIComponent(email.trim())}`}>
+            Enter verification code
+          </Link>
+        </p>
       )}
 
       {error && (

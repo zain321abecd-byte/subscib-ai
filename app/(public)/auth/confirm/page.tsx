@@ -4,8 +4,8 @@ import VerifyClient from "./VerifyClient";
 import { getContactLinks } from "@/lib/contact-links";
 
 export const metadata = {
-  title: "Email confirmed — SubscribAI",
-  description: "Your SubscribAI account is ready. Sign in to continue.",
+  title: "Verify your email — SubscribAI",
+  description: "Verify your SubscribAI account with the code or link from your email.",
   robots: { index: false, follow: false },
 };
 
@@ -39,26 +39,5 @@ export default async function ConfirmPage({
     );
   }
 
-  // No token in the URL → user landed here directly; just show a generic page.
-  if (!token) {
-    return (
-      <section className="auth-section">
-        <div className="auth-card">
-          <div className="confirm-hero">
-            <i className="fa-solid fa-circle-check"></i>
-          </div>
-          <h1>Your account is ready</h1>
-          <p className="auth-tagline">
-            Your email is verified and your SubscribAI account is active. Sign in to continue.
-          </p>
-          <Link href={panelLogin ?? `/login?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-large auth-submit">
-            Sign in <i className="fa-solid fa-arrow-right"></i>
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  // Token present → hand off to the client component which calls /auth/verify.
   return <VerifyClient token={token} email={email} next={next} whatsappUrl={whatsappUrl} />;
 }
