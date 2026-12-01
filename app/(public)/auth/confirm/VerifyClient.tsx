@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { panelSignInHref } from "@/lib/panel/sign-in-path";
 import { useEffect, useState } from "react";
 import { apiBaseUrl } from "@/lib/api-client";
 import { paymentFeatureDescriptionFor, paymentFeatureTitleFor } from "@/lib/payment-messaging";
@@ -26,6 +27,7 @@ export default function VerifyClient({
   const [status, setStatus] = useState<Status>("verifying");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [verifiedEmail, setVerifiedEmail] = useState<string>(email);
+  const panelLogin = panelSignInHref(next, verifiedEmail);
 
   useEffect(() => {
     let cancelled = false;
@@ -178,10 +180,10 @@ export default function VerifyClient({
         </ol>
 
         <Link
-          href={`/login?next=${encodeURIComponent(next)}${verifiedEmail ? `&email=${encodeURIComponent(verifiedEmail)}` : ""}`}
+          href={panelLogin ?? `/login?next=${encodeURIComponent(next)}${verifiedEmail ? `&email=${encodeURIComponent(verifiedEmail)}` : ""}`}
           className="btn btn-primary btn-large auth-submit"
         >
-          Sign in to my account <i className="fa-solid fa-arrow-right"></i>
+          {panelLogin ? "Sign in to the SMM panel" : "Sign in to my account"} <i className="fa-solid fa-arrow-right"></i>
         </Link>
 
         <div style={{ marginTop: "var(--space-3)", textAlign: "center" }}>

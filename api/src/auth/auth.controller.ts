@@ -11,12 +11,13 @@ export class AuthController {
 
   /** POST /auth/signup — create a new user (sends verification email). */
   @Post("signup")
-  signup(@Body() body: { email?: string; password?: string; name?: string; phone?: string }) {
+  signup(@Body() body: { email?: string; password?: string; name?: string; phone?: string; source?: string }) {
     return this.auth.signup({
       email: body?.email || "",
       password: body?.password || "",
       name: body?.name,
       phone: body?.phone,
+      fromPanel: body?.source === "panel",
     });
   }
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { panelSignInHref } from "@/lib/panel/sign-in-path";
 import VerifyClient from "./VerifyClient";
 import { getContactLinks } from "@/lib/contact-links";
 
@@ -18,6 +19,7 @@ export default async function ConfirmPage({
   const email = (params.email || "").trim();
   const next = params.next || "/account";
   const error = params.error_description || params.error;
+  const panelLogin = panelSignInHref(next, email);
 
   // Surface an upstream error (rare; only when the email link arrives malformed).
   if (error) {
@@ -29,7 +31,7 @@ export default async function ConfirmPage({
           </div>
           <h1>Couldn&rsquo;t verify your email</h1>
           <p className="auth-tagline">{decodeURIComponent(error as string)}</p>
-          <Link href="/login" className="btn btn-primary btn-large auth-submit">
+          <Link href={panelLogin ?? "/login"} className="btn btn-primary btn-large auth-submit">
             Try signing in <i className="fa-solid fa-arrow-right"></i>
           </Link>
         </div>
@@ -49,7 +51,7 @@ export default async function ConfirmPage({
           <p className="auth-tagline">
             Your email is verified and your SubscribAI account is active. Sign in to continue.
           </p>
-          <Link href={`/login?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-large auth-submit">
+          <Link href={panelLogin ?? `/login?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-large auth-submit">
             Sign in <i className="fa-solid fa-arrow-right"></i>
           </Link>
         </div>

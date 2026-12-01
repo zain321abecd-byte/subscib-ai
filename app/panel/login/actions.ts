@@ -55,7 +55,7 @@ export async function panelSignup(input: {
     const response = await fetch(`${base}/auth/signup`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, source: "panel" }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });

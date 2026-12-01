@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function PanelLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; email?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, email } = await searchParams;
 
   // Already signed in — don't show a login form to someone who has a session.
   const existing = await getPanelUser();
@@ -45,7 +45,7 @@ export default async function PanelLoginPage({
             </p>
           )}
 
-          <LoginForm next={safeNext(next)} />
+          <LoginForm next={safeNext(next)} initialEmail={typeof email === "string" ? email : ""} />
         </div>
 
         <p className="mt-5 text-center text-sm text-[var(--text-muted)]">

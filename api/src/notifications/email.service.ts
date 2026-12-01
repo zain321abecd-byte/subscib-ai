@@ -402,11 +402,11 @@ export class EmailService {
    * that hits the frontend /auth/confirm page, which in turn calls
    * GET /auth/verify?token=... on the backend.
    */
-  async sendVerificationEmail({ to, name, token }: { to: string; name?: string | null; token: string }) {
+  async sendVerificationEmail({ to, name, token, fromPanel }: { to: string; name?: string | null; token: string; fromPanel?: boolean }) {
     const s = await this.settings();
     const displayName = name?.trim() || "there";
     const siteUrl = s.siteUrl || "https://subscribai.com";
-    const verifyUrl = `${siteUrl}/auth/confirm?token=${encodeURIComponent(token)}&email=${encodeURIComponent(to)}`;
+    const verifyUrl = `${siteUrl}/auth/confirm?token=${encodeURIComponent(token)}&email=${encodeURIComponent(to)}${fromPanel ? "&next=%2Fpanel%2Fdashboard" : ""}`;
     const subject = "Verify your SubscribAI email";
 
     const html = layout(subject, `

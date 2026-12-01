@@ -75,7 +75,7 @@ export class AuthService {
   }
 
   // ── Signup ─────────────────────────────────────────────────────────────────
-  async signup(input: { email: string; password: string; name?: string; phone?: string }) {
+  async signup(input: { email: string; password: string; name?: string; phone?: string; fromPanel?: boolean }) {
     const email = (input.email || "").trim().toLowerCase();
     const password = String(input.password || "");
     const name = (input.name || "").trim().slice(0, 160) || null;
@@ -95,7 +95,7 @@ export class AuthService {
 
     // Fire-and-forget the verification email so signup doesn't 500 if SMTP is
     // momentarily flaky. EmailService logs the failure if any.
-    this.email.sendVerificationEmail({ to: user.email, name: user.name, token: verificationToken })
+    this.email.sendVerificationEmail({ to: user.email, name: user.name, token: verificationToken, fromPanel: input.fromPanel })
       .catch((err) => this.logger.error(`verification email failed for ${user.email}: ${(err as Error).message}`));
 
     return {
