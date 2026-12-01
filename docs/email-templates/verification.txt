@@ -1,0 +1,12 @@
+Subject: Verify your SubscribAI email
+
+Enter this code on the verification page:
+
+{{verification_code}}
+
+Or use this link to verify your email:
+{{verification_url}}
+
+Keep this code and link private. If you didn't request this email, you can ignore it.
+
+SubscribAI
